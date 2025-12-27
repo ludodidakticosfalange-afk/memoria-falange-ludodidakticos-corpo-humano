@@ -1,0 +1,1361 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Memória — Partes do Corpo (16 pares)</title>
+
+<style>
+  :root{
+    --bg:#0b1220;
+    --panel: rgba(255,255,255,.04);
+    --border: rgba(255,255,255,.10);
+    --txt:#eaf0ff;
+    --muted:#a9b6d6;
+    --accent:#5eead4;
+    --accent2:#60a5fa;
+    --ok:#22c55e;
+    --danger:#fb7185;
+    --shadow: 0 12px 30px rgba(0,0,0,.35);
+    --r:18px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    background:
+      linear-gradient(rgba(0,0,0,.45), rgba(0,0,0,.45)),
+      url("fundo.png") center center / cover no-repeat fixed;
+    color: var(--txt);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    padding:18px;
+  }
+
+  .wrap{width:min(1150px,100%); display:flex; flex-direction:column; gap:14px;}
+  header{display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between;}
+  h1{margin:0; font-size: clamp(18px, 2.4vw, 28px); letter-spacing:.2px}
+  .sub{color:var(--muted); font-size:13px}
+  .left{display:flex; flex-direction:column; gap:4px}
+  .hud{display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:flex-end}
+  .pill{
+    background: rgba(255,255,255,.06);
+    border:1px solid rgba(255,255,255,.10);
+    padding:10px 12px;
+    border-radius: 999px;
+    display:flex; gap:8px; align-items:center;
+    box-shadow: 0 8px 18px rgba(0,0,0,.18);
+    font-weight:900;
+    font-size:13px;
+  }
+  .pill span{color:var(--muted); font-weight:900}
+  button, select, input{
+    border:1px solid rgba(255,255,255,.12);
+    background: rgba(255,255,255,.06);
+    color: var(--txt);
+    border-radius: 999px;
+    padding:11px 12px;
+    font-weight:900;
+    outline:none;
+  }
+  button{
+    cursor:pointer;
+    box-shadow: var(--shadow);
+    transition: transform .08s ease, background .15s ease;
+  }
+  button:active{transform: scale(.98)}
+  .primary{
+    border:0;
+    color:#071021;
+    background: linear-gradient(135deg, rgba(94,234,212,.95), rgba(96,165,250,.95));
+  }
+
+  .board{
+    background: var(--panel);
+    border:1px solid var(--border);
+    border-radius: var(--r);
+    padding:14px;
+    box-shadow: var(--shadow);
+  }
+  .grid{display:grid; gap:10px; grid-template-columns: repeat(8, minmax(0,1fr));}
+  @media (max-width: 980px){ .grid{grid-template-columns: repeat(6, minmax(0,1fr));} }
+  @media (max-width: 720px){ .grid{grid-template-columns: repeat(4, minmax(0,1fr));} }
+
+  /* CARTA */
+  .card{
+    position:relative;
+    aspect-ratio: 1/1;
+    border: 2px solid #000;
+    border-radius: 17px;
+    overflow: hidden;
+    perspective: 900px;
+    user-select:none;
+    cursor:pointer;
+    animation: blinkBorder 0.9s infinite;
+  }
+  .inner{position:absolute; inset:0; transform-style:preserve-3d; transition: transform .28s ease; border-radius: 16px;}
+  .card.flipped .inner{ transform: rotateY(180deg); }
+  .face{
+    position:absolute; inset:0;
+    border-radius: 16px;
+    display:flex; align-items:center; justify-content:center;
+    backface-visibility:hidden;
+    border:1px solid rgba(255,255,255,.10);
+    box-shadow: 0 10px 24px rgba(0,0,0,.20);
+    overflow:hidden;
+  }
+  .front{
+    background:
+      linear-gradient(rgba(0,0,0,.35), rgba(0,0,0,.35)),
+      linear-gradient(135deg, rgba(255,255,255,.10), rgba(255,255,255,.04));
+    flex-direction:column; gap:8px;
+    padding:10px;
+  }
+  .front .badge{
+    width:34px;height:34px;border-radius:12px;
+    background: rgba(94,234,212,.22);
+    border:1px solid rgba(94,234,212,.35);
+    display:grid;place-items:center;
+    font-weight:1000;
+  }
+  .front .txt{
+    font-size:11px; letter-spacing:.9px;
+    color: rgba(234,240,255,.85);
+    font-weight:1000;
+    text-transform: uppercase;
+    text-align:center;
+  }
+  .back{
+    transform: rotateY(180deg);
+    background: linear-gradient(135deg, rgba(18,27,47,.92), rgba(15,23,48,.92));
+    padding:10px;
+    flex-direction:column;
+    gap:8px;
+  }
+  @keyframes blinkBorder {0%,100%{border-color:#000}50%{border-color:rgba(255,255,255,0)}}
+  .autoTextWrap{width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:10px;}
+  .autoText{
+    font-weight:1000;text-align:center;line-height:1.15;
+    white-space: normal; word-break: keep-all; overflow-wrap: normal; hyphens: none;
+    font-size: 28px;
+  }
+  .card.matched{cursor:default; opacity:.9}
+  .card.shake .inner{animation: shake .25s ease;}
+  @keyframes shake{
+    0%{transform: rotateY(180deg) translateX(0)}
+    25%{transform: rotateY(180deg) translateX(-4px)}
+    50%{transform: rotateY(180deg) translateX(4px)}
+    75%{transform: rotateY(180deg) translateX(-3px)}
+    100%{transform: rotateY(180deg) translateX(0)}
+  }
+
+  /* MODAIS */
+  .modal{position:fixed; inset:0; background: rgba(0,0,0,.60); display:none; align-items:center; justify-content:center; padding:16px; z-index:50;}
+  .modal.show{display:flex}
+  .box{
+    width:min(720px, 100%);
+    background: rgba(18,27,47,.96);
+    border:1px solid rgba(255,255,255,.14);
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+    padding:18px;
+  }
+  .box h2{margin:0 0 8px 0}
+  .box p{margin:0 0 14px 0; color:var(--muted)}
+  .formgrid{display:grid; grid-template-columns: 1fr 1fr; gap:10px;}
+  @media (max-width:560px){ .formgrid{grid-template-columns:1fr;} }
+  .error{color:var(--danger); font-weight:1000; font-size:12px; display:none; margin-top:10px}
+  .row{display:flex; gap:10px; flex-wrap:wrap; margin-top:10px}
+  .row .pill{box-shadow:none}
+  .btnRow{display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-top:14px;}
+  @media (max-width:560px){ .btnRow{grid-template-columns:1fr;} }
+
+  /* HUD alto contraste */
+  .hud > *{ border: 3px solid #000; border-radius: 14px; }
+  .hud, .hud *{ color:#fff; }
+  .hud > *{ background: linear-gradient(rgba(0,0,0,.35), rgba(0,0,0,.35)); }
+
+  /* ==============================
+     RENDER CERTIFICADO (PNG)
+     ============================== */
+  #certStage{
+    position:fixed;
+    left:-99999px; top:-99999px;
+    width:1px; height:1px;
+    overflow:hidden;
+    pointer-events:none;
+  }
+  .certPage{
+    width:1754px;   /* A4 landscape em ~150 DPI */
+    height:1240px;  /* export com scale 2 => ~300 DPI */
+    background:#fbfdff;
+    color:#10223a;
+    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    position:relative;
+  }
+  .certFrameOuter{
+    position:absolute; inset:48px;
+    border:6px solid #143a64;
+  }
+  .certFrameInner{
+    position:absolute; inset:62px;
+    border:3px solid #97b6d6;
+  }
+  .certTopBar{
+    position:absolute;
+    left:80px; right:80px;
+    top:88px;
+    height:92px;
+    display:flex; align-items:center; justify-content:space-between;
+    gap:18px;
+  }
+  .certLogo{
+    height:74px;
+    width:auto;
+    object-fit:contain;
+  }
+  .certTitleWrap{
+    flex:1;
+    text-align:center;
+    padding:0 18px;
+  }
+  .certTitle{
+    margin:0;
+    font-size:52px;
+    letter-spacing:1px;
+    color:#143a64;
+    font-weight:1000;
+  }
+  .certSubTitle{
+    margin-top:6px;
+    font-size:20px;
+    color:#3b5878;
+    font-weight:800;
+  }
+  .certLine{
+    position:absolute;
+    left:100px; right:100px;
+    top:206px;
+    height:3px;
+    background:#c6d8ea;
+  }
+
+  /* Corpo */
+  .certBody{
+    position:absolute;
+    left:120px; right:120px;
+    top:255px;
+    text-align:center;
+  }
+  .certP{margin:0; font-size:26px; color:#223b55; font-weight:700;}
+  .certName{
+    margin:18px 0 6px 0;
+    font-size:86px;
+    font-weight:1100;
+    color:#0e3f74;
+    letter-spacing:.5px;
+    line-height:1.05;
+  }
+  .certMid{margin:14px 0 0 0; font-size:28px; color:#223b55; font-weight:800;}
+  .certCourse{margin:10px 0 0 0; font-size:34px; font-weight:1000; color:#143a64;}
+  .certScore{margin:16px 0 0 0; font-size:30px; font-weight:1000; color:#0f2f52;}
+  .certDate{margin:10px 0 0 0; font-size:20px; font-weight:800; color:#4b647f;}
+
+  /* imagem do órgão na FRENTE (canto inferior direito, estilo “selo didático”) */
+  .certOrganFrontBox{
+    position:absolute;
+    right:108px;
+    bottom:150px;
+    width:320px;
+    height:320px;
+    border:4px solid #97b6d6;
+    border-radius:26px;
+    background:#f2f8ff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+  }
+  .certOrganFrontBox img{
+    width:88%;
+    height:88%;
+    object-fit:contain;
+  }
+
+  /* Assinaturas */
+  .certSigs{
+    position:absolute;
+    left:140px; right:140px;
+    bottom:86px;
+    display:flex;
+    gap:90px;
+    align-items:flex-end;
+    justify-content:space-between;
+  }
+  .sigBlock{flex:1; text-align:center;}
+  .sigLine{height:3px; background:#b8cfe6; margin:0 auto 10px auto; width:85%;}
+  .sigLabel{font-size:20px; color:#3b5878; font-weight:900;}
+
+  .certFooter{
+    position:absolute;
+    left:120px; right:120px;
+    bottom:28px;
+    text-align:center;
+    font-size:20px;
+    color:#143a64;
+    font-weight:1000;
+  }
+
+  /* VERSO */
+  .certBackTitle{
+    position:absolute;
+    left:120px; right:120px;
+    top:245px;
+    text-align:center;
+    font-size:40px;
+    font-weight:1100;
+    color:#143a64;
+  }
+  .certBackCols{
+    position:absolute;
+    left:120px; right:120px;
+    top:330px;
+    bottom:120px;
+    display:grid;
+    grid-template-columns: 1.35fr 0.85fr;
+    gap:28px;
+  }
+  .certTextBox{
+    border:3px solid #c6d8ea;
+    background:#ffffff;
+    border-radius:26px;
+    padding:26px;
+    color:#16324f;
+  }
+  .certBlockTitle{margin:0 0 6px 0; font-size:20px; font-weight:1100; color:#143a64;}
+  .certBlockText{margin:0 0 14px 0; font-size:18px; line-height:1.35; font-weight:800; color:#25425f;}
+  .certImgBox{
+    border:4px solid #97b6d6;
+    background:#f2f8ff;
+    border-radius:26px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+  }
+  .certImgBox img{
+    width:88%;
+    height:88%;
+    object-fit:contain;
+  }
+</style>
+</head>
+
+<body>
+<div class="wrap">
+  <header>
+    <div class="left">
+      <h1>Memória — Partes do Corpo</h1>
+      <div class="sub" id="subtitle">Preencha Nome e Turma para começar.</div>
+    </div>
+    <div class="hud">
+      <div class="pill">⏱️ <span>Tempo:</span> <b id="time">00:00</b></div>
+      <div class="pill">🧠 <span>Pares:</span> <b id="pairs">0</b>/16</div>
+      <div class="pill">🎯 <span>Jogadas:</span> <b id="moves">0</b></div>
+      <div class="pill">⭐ <span>Pontos:</span> <b id="score">0</b></div>
+      <button class="primary" id="restart">Novo Jogo</button>
+      <button class="pill" id="soundBtn" title="Ativar/Desativar som">🔊 Som</button>
+    </div>
+  </header>
+
+  <section class="board">
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <audio id="hbAudio" preload="auto" loop>
+    <source src="heartbeat.mp3" type="audio/mpeg">
+    <source src="heartbeat.ogg" type="audio/ogg">
+  </audio>
+</div>
+
+<!-- TELA INICIAL -->
+<div class="modal show" id="startModal">
+  <div class="box">
+    <h2>🧠 Início — Memória</h2>
+    <p>Preencha os dados. Depois disso fica só o jogo na tela.</p>
+
+    <div class="formgrid">
+      <input id="playerName" placeholder="Nome do aluno..." maxlength="40" />
+      <input id="playerClass" placeholder="Turma (ex.: 3ª Etapa A)..." maxlength="24" />
+      <select id="difficulty">
+        <option value="6000">Dificuldade: Fácil (6s de preview)</option>
+        <option value="4000">Dificuldade: Médio (4s de preview)</option>
+        <option value="2000" selected>Dificuldade: Difícil (2s de preview)</option>
+      </select>
+      <button class="primary" id="btnStart">INICIAR</button>
+    </div>
+    <div class="error" id="startError">Preencha Nome e Turma.</div>
+  </div>
+</div>
+
+<!-- TELA VITÓRIA -->
+<div class="modal" id="winModal">
+  <div class="box">
+    <h2>🏆 Concluído!</h2>
+    <p id="resultText"></p>
+
+    <div class="row">
+      <div class="pill">⏱️ <span>Tempo:</span> <b id="finalTime">00:00</b></div>
+      <div class="pill">🎯 <span>Jogadas:</span> <b id="finalMoves">0</b></div>
+      <div class="pill">⭐ <span>Pontos:</span> <b id="finalScore">0</b></div>
+    </div>
+
+    <div class="btnRow">
+      <button class="primary" id="btnPDF">Baixar Certificado (PDF)</button>
+      <button id="btnPNGFront">Baixar Certificado (PNG Frente)</button>
+      <button id="btnPNGBack">Baixar Certificado (PNG Verso)</button>
+      <button id="closeWin">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- TELA DERROTA -->
+<div class="modal" id="loseModal">
+  <div class="box">
+    <h2>⏳ Tempo esgotado</h2>
+    <p id="loseText">O tempo acabou. Tente novamente.</p>
+    <div class="row">
+      <button class="primary" id="retryBtn">Tentar de novo</button>
+      <button id="closeLose">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Stage escondido para renderizar PNG -->
+<div id="certStage"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<script>
+(() => {
+  // ====== 16 pares ======
+  const PAIRS = [
+    { id:"cerebro",   img:"cerebro.png",   doenca:"AVC (derrame)" },
+    { id:"coracao",   img:"coracao.png",   doenca:"Infarto" },
+    { id:"pulmoes",   img:"pulmoes.png",   doenca:"Asma" },
+    { id:"estomago",  img:"estomago.png",  doenca:"Gastrite" },
+    { id:"figado",    img:"figado.png",    doenca:"Hepatite" },
+    { id:"rins",      img:"rins.png",      doenca:"Insuficiência renal" },
+    { id:"pancreas",  img:"pancreas.png",  doenca:"Diabetes" },
+    { id:"intestino", img:"intestino.png", doenca:"Diarreia" },
+    { id:"pele",      img:"pele.png",      doenca:"Dermatite" },
+    { id:"dente",     img:"dente.png",     doenca:"Cárie" },
+    { id:"olhos",     img:"olhos.png",     doenca:"Conjuntivite" },
+    { id:"ouvido",    img:"ouvido.png",    doenca:"Otite" },
+    { id:"garganta",  img:"garganta.png",  doenca:"Amigdalite" },
+    { id:"joelho",    img:"joelho.png",    doenca:"Lesão / entorse" },
+    { id:"bexiga",    img:"bexiga.png",    doenca:"Infecção urinária" },
+    { id:"tireoide",  img:"tireoide.png",  doenca:"Hipotireoidismo" }
+  ];
+
+  const AULA = {
+    cerebro: {
+      orgao: "Cérebro",
+      funcao: "O cérebro controla o pensamento, a fala, os movimentos do corpo e a memória. Ele ajuda você a aprender, lembrar e tomar decisões.",
+      doenca: "AVC (derrame)",
+      oQueE: "O AVC acontece quando o sangue não chega direito a uma parte do cérebro (entupimento) ou quando um vaso se rompe. Sem sangue e oxigênio, essa parte pode parar de funcionar por um tempo ou sofrer danos.",
+      sinais: "Boca torta, dificuldade para falar, fraqueza em um lado do corpo, confusão e dor de cabeça muito forte.",
+      causas: "Pressão alta, diabetes, colesterol alto, cigarro, sedentarismo e alimentação com muito sal e gordura.",
+      prevencao: "Beber água, reduzir sal, comer melhor, praticar atividade física e cuidar da pressão e do açúcar no sangue."
+    },
+    coracao: {
+      orgao: "Coração",
+      funcao: "O coração bombeia o sangue e leva oxigênio para todo o corpo.",
+      doenca: "Infarto",
+      oQueE: "O infarto acontece quando uma artéria do coração entope e o sangue não consegue chegar bem ao músculo do coração. Isso pode causar dor forte e é uma emergência.",
+      sinais: "Dor ou pressão no peito, falta de ar, suor frio, enjoo e mal-estar.",
+      causas: "Gordura nas artérias, pressão alta, cigarro, estresse e pouca atividade física.",
+      prevencao: "Alimentação equilibrada, menos fritura e refrigerante, atividade física e evitar cigarro."
+    },
+    pulmoes: {
+      orgao: "Pulmões",
+      funcao: "Os pulmões ajudam na respiração: entram oxigênio e sai gás carbônico.",
+      doenca: "Asma",
+      oQueE: "Na asma, os canais por onde o ar passa ficam inflamados e estreitos. A pessoa sente que o ar não entra direito.",
+      sinais: "Chiado no peito, tosse, falta de ar e aperto no peito.",
+      causas: "Alergias, poeira, mofo, fumaça, cheiros fortes e mudanças de tempo.",
+      prevencao: "Evitar poeira e fumaça, manter o ambiente limpo e seguir orientação médica."
+    },
+    estomago: {
+      orgao: "Estômago",
+      funcao: "O estômago ajuda a digerir os alimentos com sucos gástricos.",
+      doenca: "Gastrite",
+      oQueE: "A gastrite é uma inflamação na parede do estômago. Pode causar dor e queimação, principalmente com jejum longo ou comidas que irritam.",
+      sinais: "Dor/queimação, azia, enjoo e sensação de estômago cheio.",
+      causas: "Jejum prolongado, excesso de fritura/pimenta, estresse, alguns remédios e infecções.",
+      prevencao: "Comer em horários, evitar exageros, beber água e manter rotina saudável."
+    },
+    figado: {
+      orgao: "Fígado",
+      funcao: "O fígado ajuda a limpar o sangue e participa da digestão.",
+      doenca: "Hepatite",
+      oQueE: "Hepatite é inflamação do fígado, muitas vezes causada por vírus. Isso pode atrapalhar o funcionamento do órgão.",
+      sinais: "Cansaço, enjoo, dor na barriga e, em alguns casos, pele e olhos amarelados.",
+      causas: "Vírus (A, B, C) e contato com água/alimentos contaminados (A) ou sangue (B/C).",
+      prevencao: "Lavar as mãos, usar água tratada, manter higiene e tomar vacinas quando disponíveis (como Hepatite B)."
+    },
+    rins: {
+      orgao: "Rins",
+      funcao: "Os rins filtram o sangue e produzem a urina, removendo o que o corpo não precisa.",
+      doenca: "Insuficiência renal",
+      oQueE: "A insuficiência renal acontece quando os rins não conseguem filtrar bem o sangue. Isso pode causar inchaço e cansaço.",
+      sinais: "Inchaço, cansaço, alterações na urina e pressão alta.",
+      causas: "Diabetes, pressão alta, pouca água e uso inadequado de remédios.",
+      prevencao: "Beber água, reduzir sal, não usar remédio sem orientação e cuidar da pressão."
+    },
+    pancreas: {
+      orgao: "Pâncreas",
+      funcao: "O pâncreas produz insulina, que ajuda a controlar o açúcar no sangue.",
+      doenca: "Diabetes",
+      oQueE: "No diabetes, o corpo não produz insulina suficiente ou não consegue usá-la bem. Assim, o açúcar fica alto no sangue.",
+      sinais: "Muita sede, urinar muito, fome, cansaço e feridas que demoram a cicatrizar.",
+      causas: "Fatores genéticos e, no tipo 2, alimentação desequilibrada e sedentarismo podem contribuir.",
+      prevencao: "Alimentação equilibrada, menos ultraprocessados e mais atividade física."
+    },
+    intestino: {
+      orgao: "Intestino",
+      funcao: "O intestino absorve nutrientes e água e forma as fezes.",
+      doenca: "Diarreia",
+      oQueE: "A diarreia é quando as fezes ficam líquidas e a pessoa vai ao banheiro muitas vezes. O maior perigo é a desidratação.",
+      sinais: "Fezes líquidas, dor de barriga e, às vezes, febre e vômito.",
+      causas: "Vírus/bactérias, água contaminada e alimentos estragados.",
+      prevencao: "Lavar as mãos, usar água tratada e cuidar bem dos alimentos."
+    },
+    pele: {
+      orgao: "Pele",
+      funcao: "A pele protege o corpo e ajuda a sentir o ambiente (calor, frio e toque).",
+      doenca: "Dermatite",
+      oQueE: "Dermatite é uma inflamação na pele. Pode ocorrer por alergia ou irritação, causando coceira e vermelhidão.",
+      sinais: "Coceira, vermelhidão, descamação e irritação.",
+      causas: "Produtos fortes, poeira, suor, alergias e contato com substâncias irritantes.",
+      prevencao: "Evitar o que irrita a pele, hidratar e cuidar da higiene."
+    },
+    dente: {
+      orgao: "Dentes",
+      funcao: "Os dentes ajudam a mastigar e também ajudam na fala.",
+      doenca: "Cárie",
+      oQueE: "A cárie acontece quando bactérias usam o açúcar e produzem um ácido que desgasta o dente, formando buracos.",
+      sinais: "Dor, sensibilidade, mancha escura e mau hálito.",
+      causas: "Muito doce e higiene bucal insuficiente.",
+      prevencao: "Escovar bem, usar fio dental e reduzir excesso de açúcar."
+    },
+    olhos: {
+      orgao: "Olhos",
+      funcao: "Os olhos permitem enxergar e observar o mundo.",
+      doenca: "Conjuntivite",
+      oQueE: "Conjuntivite é inflamação na parte externa do olho. Pode ser por vírus, bactéria ou alergia.",
+      sinais: "Olho vermelho, coceira, lacrimejar e secreção.",
+      causas: "Contato com pessoa doente, mãos sujas nos olhos e alergias.",
+      prevencao: "Lavar as mãos, não coçar os olhos e não compartilhar toalhas."
+    },
+    ouvido: {
+      orgao: "Ouvido",
+      funcao: "O ouvido ajuda a ouvir e também participa do equilíbrio.",
+      doenca: "Otite",
+      oQueE: "Otite é uma inflamação ou infecção no ouvido, comum após gripes e resfriados.",
+      sinais: "Dor, febre, ouvido tampado e mal-estar.",
+      causas: "Infecções respiratórias, alergias e água acumulada no ouvido.",
+      prevencao: "Não colocar objetos no ouvido, secar após banho/piscina e cuidar das gripes."
+    },
+    garganta: {
+      orgao: "Garganta",
+      funcao: "A garganta participa da fala e é caminho do ar e do alimento.",
+      doenca: "Amigdalite",
+      oQueE: "Amigdalite é inflamação das amígdalas, geralmente por vírus ou bactéria, causando dor para engolir.",
+      sinais: "Dor de garganta, febre, dificuldade para engolir e garganta vermelha.",
+      causas: "Contato com vírus/bactérias e baixa imunidade.",
+      prevencao: "Higiene, água, boa alimentação e não compartilhar copos."
+    },
+    joelho: {
+      orgao: "Joelho",
+      funcao: "O joelho permite movimentos como andar, correr, pular e sentar.",
+      doenca: "Lesão / entorse",
+      oQueE: "A entorse acontece quando o joelho vira de um jeito errado e machuca ligamentos. Pode causar dor e inchaço.",
+      sinais: "Dor, inchaço e dificuldade para apoiar a perna.",
+      causas: "Quedas, movimentos bruscos e esporte sem aquecimento.",
+      prevencao: "Aquecimento antes do esporte, cuidado ao correr/pular e fortalecimento muscular."
+    },
+    bexiga: {
+      orgao: "Bexiga",
+      funcao: "A bexiga armazena a urina até a hora de ir ao banheiro.",
+      doenca: "Infecção urinária",
+      oQueE: "A infecção urinária acontece quando bactérias entram no sistema urinário, causando ardência e dor.",
+      sinais: "Ardência ao urinar, vontade frequente, dor na barriga e urina com cheiro forte.",
+      causas: "Pouca água, segurar urina por muito tempo e higiene inadequada.",
+      prevencao: "Beber água, não segurar urina e manter higiene adequada."
+    },
+    tireoide: {
+      orgao: "Tireoide",
+      funcao: "A tireoide ajuda a controlar o metabolismo (energia e ritmo do corpo).",
+      doenca: "Hipotireoidismo",
+      oQueE: "No hipotireoidismo, a tireoide trabalha mais devagar e produz menos hormônios, deixando o corpo mais lento.",
+      sinais: "Cansaço, sonolência, sensação de frio e pele seca (em alguns casos).",
+      causas: "Pode ser autoimune/genético. Precisa avaliação de um profissional de saúde.",
+      prevencao: "Nem sempre dá para prevenir; o importante é identificar e tratar com acompanhamento."
+    }
+  };
+
+  // Logos
+  const LOGOS = {
+    falange: "falange.png",
+    ludo: "ludodidakticos.png.jpg"
+  };
+
+  // UI
+  const grid = document.getElementById("grid");
+  const subtitle = document.getElementById("subtitle");
+  const timeEl = document.getElementById("time");
+  const pairsEl = document.getElementById("pairs");
+  const movesEl = document.getElementById("moves");
+  const scoreEl = document.getElementById("score");
+  const restartBtn = document.getElementById("restart");
+
+  const soundBtn = document.getElementById("soundBtn");
+  const hbAudio = document.getElementById("hbAudio");
+  let soundEnabled = true;
+
+  const startModal = document.getElementById("startModal");
+  const startError = document.getElementById("startError");
+  const nameInput = document.getElementById("playerName");
+  const classInput = document.getElementById("playerClass");
+  const diffSel = document.getElementById("difficulty");
+  const btnStart = document.getElementById("btnStart");
+
+  const winModal = document.getElementById("winModal");
+  const closeWin = document.getElementById("closeWin");
+  const resultText = document.getElementById("resultText");
+  const finalTime = document.getElementById("finalTime");
+  const finalMoves = document.getElementById("finalMoves");
+  const finalScore = document.getElementById("finalScore");
+
+  const btnPDF = document.getElementById("btnPDF");
+  const btnPNGFront = document.getElementById("btnPNGFront");
+  const btnPNGBack = document.getElementById("btnPNGBack");
+
+  const loseModal = document.getElementById("loseModal");
+  const loseText = document.getElementById("loseText");
+  const retryBtn = document.getElementById("retryBtn");
+  const closeLose = document.getElementById("closeLose");
+
+  const certStage = document.getElementById("certStage");
+
+  // Estado do jogo
+  let deck = [];
+  let first = null, second = null;
+  let lock = true;
+  let previewLock = true;
+  let moves = 0;
+  let matchedPairs = 0;
+  let score = 0;
+  let streak = 0;
+  let previewTime = 4000;
+  let lastCompletedPairId = null;
+
+  // Tempo
+  let timeLimitMs = 6 * 60 * 1000;
+  let t0 = null;
+  let timer = null;
+
+  // Dados do certificado
+  const CERTIFICADO_DATA = {
+    instituicao: "Falange Educación Lúdica & Ludodidakticos",
+    curso: "Jogo da Memória – Partes do Corpo Humano",
+    aluno: "",
+    turma: "",
+    pontuacao: 0,
+    dataHora: "",
+    orgaoId: ""
+  };
+
+  // Util
+  const shuffle = (arr) => {
+    const a = arr.slice();
+    for (let i=a.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [a[i],a[j]]=[a[j],a[i]];
+    }
+    return a;
+  };
+
+  const fmtTime = (ms) => {
+    const total = Math.floor(ms/1000);
+    const m = String(Math.floor(total/60)).padStart(2,"0");
+    const s = String(total%60).padStart(2,"0");
+    return `${m}:${s}`;
+  };
+
+  const startHeartbeat = async () => {
+    if (!hbAudio) return;
+    if (!soundEnabled) return;
+    hbAudio.volume = 0.15;
+    hbAudio.playbackRate = 0.95;
+    try{ await hbAudio.play(); }catch(e){}
+  };
+
+  const stopHeartbeat = () => {
+    if (!hbAudio) return;
+    hbAudio.pause();
+    hbAudio.currentTime = 0;
+  };
+
+  const updateHeartbeat = (remainMs) => {
+    if (!hbAudio) return;
+    if (!soundEnabled) return;
+    const frac = Math.max(0, Math.min(1, remainMs / timeLimitMs));
+    const intensity = 1 - frac;
+    hbAudio.volume = Math.max(0, Math.min(1, 0.15 + 0.75 * intensity));
+    hbAudio.playbackRate = 0.95 + 0.60 * intensity;
+  };
+
+  const startTimer = () => {
+    if (timer) return;
+    t0 = performance.now();
+    startHeartbeat();
+    timer = setInterval(()=> {
+      const elapsed = performance.now() - t0;
+      const remain = Math.max(0, timeLimitMs - elapsed);
+      timeEl.textContent = fmtTime(remain);
+      updateHeartbeat(remain);
+      if (remain <= 0) onTimeUp();
+    }, 200);
+  };
+
+  const stopTimer = () => {
+    if (timer) clearInterval(timer);
+    timer = null;
+    stopHeartbeat();
+  };
+
+  const updateHUD = () => {
+    movesEl.textContent = String(moves);
+    pairsEl.textContent = String(matchedPairs);
+    scoreEl.textContent = String(score);
+  };
+
+  const makeDeck = () => {
+    const d = [];
+    for (const p of PAIRS){
+      d.push({ pairId: p.id, kind: "img", img: p.img });
+      d.push({ pairId: p.id, kind: "doenca", text: p.doenca });
+    }
+    return shuffle(d);
+  };
+
+  const renderBack = (card) => {
+    if (card.kind === "img"){
+      return `<img src="${card.img}" alt="" style="width:100%;height:100%;object-fit:contain;display:block;" />`;
+    }
+    return `<div class="autoTextWrap"><div class="autoText">${String(card.text).toUpperCase()}</div></div>`;
+  };
+
+  const fitText = (textEl) => {
+    const container = textEl.parentElement;
+    let fontSize = 28;
+    textEl.style.fontSize = fontSize + "px";
+    while ((textEl.scrollHeight > container.clientHeight || textEl.scrollWidth > container.clientWidth) && fontSize > 12){
+      fontSize--;
+      textEl.style.fontSize = fontSize + "px";
+    }
+  };
+
+  const render = () => {
+    grid.innerHTML = "";
+    deck.forEach((card) => {
+      const el = document.createElement("div");
+      el.className = "card";
+      el.innerHTML = `
+        <div class="inner">
+          <div class="face front">
+            <div class="badge">?</div>
+            <div class="txt">Falange & Ludodidakticos</div>
+          </div>
+          <div class="face back">${renderBack(card)}</div>
+        </div>
+      `;
+      el.addEventListener("click", () => onFlip(el, card));
+      grid.appendChild(el);
+
+      setTimeout(() => {
+        const txt = el.querySelector(".autoText");
+        if (txt) fitText(txt);
+      }, 0);
+    });
+  };
+
+  const onFlip = (el, card) => {
+    if (lock || previewLock) return;
+    if (el.classList.contains("matched") || el.classList.contains("flipped")) return;
+
+    el.classList.add("flipped");
+
+    if (!first){
+      first = { el, card };
+      startTimer();
+      return;
+    }
+
+    second = { el, card };
+    moves++;
+    updateHUD();
+
+    const isMatch = first.card.pairId === second.card.pairId && first.card.kind !== second.card.kind;
+
+    if (isMatch){
+      lastCompletedPairId = card.pairId;
+
+      first.el.classList.add("matched");
+      second.el.classList.add("matched");
+      matchedPairs++;
+      streak++;
+      score += 10;
+      if (streak % 3 === 0) score += 2;
+      updateHUD();
+
+      first = null;
+      second = null;
+
+      if (matchedPairs === 16) onWin();
+      return;
+    }
+
+    streak = 0;
+    score = Math.max(0, score - 2);
+    updateHUD();
+
+    lock = true;
+    first.el.classList.add("shake");
+    second.el.classList.add("shake");
+
+    setTimeout(() => {
+      first.el.classList.remove("flipped","shake");
+      second.el.classList.remove("flipped","shake");
+      first = null;
+      second = null;
+      lock = false;
+    }, 650);
+  };
+
+  const onTimeUp = () => {
+    stopTimer();
+    lock = true;
+    previewLock = true;
+
+    const nome = nameInput.value.trim();
+    const turma = classInput.value.trim();
+    loseText.textContent = `${nome} • ${turma} — Tempo esgotado. Pontuação: ${score} • Pares: ${matchedPairs}/16 • Movimentos: ${moves}.`;
+    loseModal.classList.add("show");
+  };
+
+  const previewAll = async () => {
+    previewLock = true;
+    lock = true;
+    document.querySelectorAll(".card").forEach(c => c.classList.add("flipped"));
+    await new Promise(res => setTimeout(res, previewTime));
+    document.querySelectorAll(".card").forEach(c => c.classList.remove("flipped"));
+    previewLock = false;
+    lock = false;
+  };
+
+  const resetGame = async () => {
+    stopTimer();
+    winModal.classList.remove("show");
+    loseModal.classList.remove("show");
+    timeEl.textContent = fmtTime(timeLimitMs);
+    moves = 0; matchedPairs = 0; score = 0; streak = 0;
+    first = null; second = null;
+    lock = true; previewLock = true;
+    updateHUD();
+
+    deck = makeDeck();
+    render();
+    await previewAll();
+  };
+
+  const onWin = () => {
+    CERTIFICADO_DATA.aluno = nameInput.value.trim();
+    CERTIFICADO_DATA.turma = classInput.value.trim();
+    CERTIFICADO_DATA.pontuacao = score;
+
+    const agora = new Date();
+    CERTIFICADO_DATA.dataHora = agora.toLocaleDateString("pt-BR") + " às " + agora.toLocaleTimeString("pt-BR");
+
+    CERTIFICADO_DATA.orgaoId = lastCompletedPairId || (PAIRS[0] && PAIRS[0].id) || "";
+
+    stopTimer();
+    const nome = CERTIFICADO_DATA.aluno;
+    const turma = CERTIFICADO_DATA.turma;
+
+    resultText.textContent = `Aluno(a) ${nome} da turma ${turma} concluiu a atividade com pontuação ${score}.`;
+    const used = t0 ? Math.min(timeLimitMs, (performance.now() - t0)) : 0;
+    finalTime.textContent = fmtTime(used);
+    finalMoves.textContent = String(moves);
+    finalScore.textContent = String(score);
+
+    winModal.classList.add("show");
+    lock = true;
+    previewLock = true;
+  };
+
+  const startFlow = async () => {
+    const nome = nameInput.value.trim();
+    const turma = classInput.value.trim();
+    if (!nome || !turma){
+      startError.style.display = "block";
+      return;
+    }
+    startError.style.display = "none";
+
+    previewTime = Number(diffSel.value);
+    if (previewTime >= 6000) timeLimitMs = 8 * 60 * 1000;
+    else if (previewTime >= 4000) timeLimitMs = 7 * 60 * 1000;
+    else timeLimitMs = 6 * 60 * 1000;
+
+    timeEl.textContent = fmtTime(timeLimitMs);
+    subtitle.textContent = `${nome} • ${turma}`;
+
+    winModal.classList.remove("show");
+    startModal.classList.remove("show");
+
+    await resetGame();
+  };
+  // =========== IMG -> DataURL (blindado) ===========
+  const imgToDataURL = async (src) => {
+    const tentativas = [src, "img/" + src];
+
+    // 1) Tenta via fetch -> Blob -> FileReader (melhor em http/https)
+    const tryFetch = async (path) => {
+      const res = await fetch(path, { cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const blob = await res.blob();
+      return await new Promise((resolve, reject) => {
+        const fr = new FileReader();
+        fr.onload = () => resolve(fr.result);
+        fr.onerror = reject;
+        fr.readAsDataURL(blob);
+      });
+    };
+
+    // 2) Fallback via <img> + canvas (funciona bem em file:// e casos sem fetch)
+    const tryCanvas = (path) => new Promise((resolve, reject) => {
+      const img = new Image();
+      // Em file:// o crossOrigin pode atrapalhar; em http(s) ajuda quando o servidor libera CORS.
+      try {
+        if (location && location.protocol !== "file:") img.crossOrigin = "anonymous";
+      } catch (e) {}
+      img.onload = () => {
+        const c = document.createElement("canvas");
+        c.width = img.naturalWidth || img.width;
+        c.height = img.naturalHeight || img.height;
+        const ctx = c.getContext("2d");
+        ctx.drawImage(img, 0, 0);
+        try { resolve(c.toDataURL("image/png")); }
+        catch (e) { reject(e); }
+      };
+      img.onerror = () => reject(new Error("Falha ao carregar: " + path));
+      // cache-bust simples
+      img.src = path + (path.includes("?") ? "&" : "?") + "v=" + Date.now();
+    });
+
+    let ultimoErro = null;
+    for (const path of tentativas){
+      try{
+        // fetch falha em file:// em vários navegadores => tenta e cai pro canvas
+        try { return await tryFetch(path); }
+        catch (e1){ return await tryCanvas(path); }
+      }catch(e2){
+        ultimoErro = e2;
+      }
+    }
+    throw ultimoErro || new Error("Falha ao carregar imagem.");
+  };
+
+
+  const safeName = (s) => (s || "").replaceAll(" ", "_").replace(/[^\w\-]/g,"");
+
+  // =========== CERTIFICADO DOM (para PNG) ===========
+  const buildCertDOM = async (page /* "front" | "back" */) => {
+    const aluno = CERTIFICADO_DATA.aluno;
+    const turma = CERTIFICADO_DATA.turma;
+    const curso = CERTIFICADO_DATA.curso;
+    const pont  = CERTIFICADO_DATA.pontuacao;
+    const dataHora = CERTIFICADO_DATA.dataHora;
+
+    const aula = AULA[CERTIFICADO_DATA.orgaoId] || AULA[PAIRS[0].id];
+    const pair = PAIRS.find(p => p.id === CERTIFICADO_DATA.orgaoId) || PAIRS[0];
+
+    // Carrega logo e órgão em DataURL (pra NÃO SUMIR no PNG)
+    let falangeLogo = null, ludoLogo = null, organImg = null;
+    try{ falangeLogo = await imgToDataURL(LOGOS.falange); }catch(e){ falangeLogo = null; }
+    try{ ludoLogo    = await imgToDataURL(LOGOS.ludo); }catch(e){ ludoLogo = null; }
+    try{ organImg    = await imgToDataURL(pair.img); }catch(e){ organImg = null; }
+
+    const pageEl = document.createElement("div");
+    pageEl.className = "certPage";
+    pageEl.innerHTML = `
+      <div class="certFrameOuter"></div>
+      <div class="certFrameInner"></div>
+
+      <div class="certTopBar">
+        <img class="certLogo" id="logoLeft" alt="Falange" />
+        <div class="certTitleWrap">
+          <div class="certTitle">CERTIFICADO DE CONCLUSÃO</div>
+          <div class="certSubTitle">${CERTIFICADO_DATA.instituicao}</div>
+        </div>
+        <img class="certLogo" id="logoRight" alt="Ludodidakticos" />
+      </div>
+
+      <div class="certLine"></div>
+    `;
+
+    // aplica logos
+    const l = pageEl.querySelector("#logoLeft");
+    const r = pageEl.querySelector("#logoRight");
+    if (falangeLogo) l.src = falangeLogo; else { l.remove(); }
+    if (ludoLogo) r.src = ludoLogo; else { r.remove(); }
+
+    if (page === "front"){
+      const organBoxHTML = organImg ? `
+        <div class="certOrganFrontBox">
+          <img alt="Órgão" src="${organImg}">
+        </div>
+      ` : "";
+
+      const body = document.createElement("div");
+      body.className = "certBody";
+      body.innerHTML = `
+        <p class="certP">Certificamos que</p>
+        <div class="certName">${aluno}</div>
+        <div class="certMid">da turma <b>${turma}</b>, concluiu com êxito a atividade:</div>
+        <div class="certCourse">${curso}</div>
+        <div class="certScore">Pontuação obtida: <b>${pont}</b></div>
+        <div class="certDate">Emitido em ${dataHora}</div>
+      `;
+      pageEl.appendChild(body);
+
+      // ✅ Frente: adiciona imagem do órgão SOMENTE se estiver disponível
+      if (organBoxHTML){
+        const organWrap = document.createElement("div");
+        organWrap.innerHTML = organBoxHTML;
+        pageEl.appendChild(organWrap.firstElementChild);
+      }
+
+      const sigs = document.createElement("div");
+      sigs.className = "certSigs";
+      sigs.innerHTML = `
+        <div class="sigBlock">
+          <div class="sigLine"></div>
+          <div class="sigLabel">Responsável / Professor(a)</div>
+        </div>
+        <div class="sigBlock">
+          <div class="sigLine"></div>
+          <div class="sigLabel">Coordenação</div>
+        </div>
+      `;
+      pageEl.appendChild(sigs);
+
+      const footer = document.createElement("div");
+      footer.className = "certFooter";
+      footer.textContent = "Falange Educación Lúdica & Ludodidakticos";
+      pageEl.appendChild(footer);
+    }
+
+    if (page === "back"){
+      const title = document.createElement("div");
+      title.className = "certBackTitle";
+      title.textContent = `${aula.orgao.toUpperCase()} — ${aula.doenca.toUpperCase()}`;
+      pageEl.appendChild(title);
+
+      const cols = document.createElement("div");
+      cols.className = "certBackCols";
+      cols.style.gridTemplateColumns = organImg ? "1.35fr 0.85fr" : "1fr";
+      cols.innerHTML = `
+        <div class="certTextBox">
+          <div class="certBlockTitle">O órgão (função):</div>
+          <div class="certBlockText">${aula.funcao}</div>
+
+          <div class="certBlockTitle">A doença (o que é):</div>
+          <div class="certBlockText">${aula.oQueE}</div>
+
+          <div class="certBlockTitle">Sinais mais comuns:</div>
+          <div class="certBlockText">${aula.sinais}</div>
+
+          <div class="certBlockTitle">Causas e riscos:</div>
+          <div class="certBlockText">${aula.causas}</div>
+
+          <div class="certBlockTitle">Como prevenir:</div>
+          <div class="certBlockText">${aula.prevencao}</div>
+        </div>
+        ${organImg ? `<div class="certImgBox"><img alt="Órgão" src="${organImg}"></div>` : ``}
+      `;
+      pageEl.appendChild(cols);
+
+      const footer = document.createElement("div");
+      footer.className = "certFooter";
+      footer.textContent = "Falange Educación Lúdica & Ludodidakticos";
+      pageEl.appendChild(footer);
+    }
+
+    return pageEl;
+  };
+
+  const exportPNG = async (page /* front/back */) => {
+    // Limpa stage
+    certStage.innerHTML = "";
+    const pageEl = await buildCertDOM(page);
+    certStage.appendChild(pageEl);
+
+    // scale 2 => ~300 DPI (layout 150 DPI)
+    const canvas = await html2canvas(pageEl, {
+      scale: 2,
+      backgroundColor: "#fbfdff",
+      useCORS: true,
+      allowTaint: true
+    });
+
+    const dataURL = canvas.toDataURL("image/png");
+    const a = document.createElement("a");
+    const base = safeName(CERTIFICADO_DATA.aluno) || "Aluno";
+    a.download = `Certificado_${base}_${page === "front" ? "FRENTE" : "VERSO"}.png`;
+    a.href = dataURL;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
+    certStage.innerHTML = "";
+  };
+
+  // =========== PDF (A4 horizontal, logos laterais, sem watermark) ===========
+  const makePDF = async () => {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: "landscape", unit: "pt", format: "a4" });
+    const PAGE_W = 841.89, PAGE_H = 595.28;
+    const M = 48, centerX = PAGE_W/2;
+
+    if (!CERTIFICADO_DATA.aluno || !CERTIFICADO_DATA.turma){
+      alert("Preencha Nome e Turma e conclua o jogo para liberar o certificado.");
+      return;
+    }
+
+    const aula = AULA[CERTIFICADO_DATA.orgaoId] || AULA[PAIRS[0].id];
+    const pair = PAIRS.find(p => p.id === CERTIFICADO_DATA.orgaoId) || PAIRS[0];
+
+    // Logos em DataURL (para não falhar)
+    let falangeLogo = null, ludoLogo = null, organImg = null;
+    try{ falangeLogo = await imgToDataURL(LOGOS.falange); }catch(e){ falangeLogo = null; }
+    try{ ludoLogo    = await imgToDataURL(LOGOS.ludo); }catch(e){ ludoLogo = null; }
+    try{ organImg    = await imgToDataURL(pair.img); }catch(e){ organImg = null; }
+
+    const drawFrames = () => {
+      doc.setFillColor(250,252,255);
+      doc.rect(0,0,PAGE_W,PAGE_H,"F");
+      doc.setDrawColor(20,58,100);
+      doc.setLineWidth(3);
+      doc.rect(M,M,PAGE_W-2*M,PAGE_H-2*M);
+      doc.setDrawColor(151,182,214);
+      doc.setLineWidth(1.6);
+      doc.rect(M+12,M+12,PAGE_W-2*(M+12),PAGE_H-2*(M+12));
+    };
+
+    const hr = (y) => {
+      doc.setDrawColor(198,216,234);
+      doc.setLineWidth(2);
+      doc.line(M+52, y, PAGE_W-(M+52), y);
+    };
+
+    const drawTop = () => {
+      const topY = M + 18;
+      const logoH = 54;
+
+      if (falangeLogo) doc.addImage(falangeLogo, "PNG", M+22, topY, 180, logoH);
+      if (ludoLogo) doc.addImage(ludoLogo, "PNG", PAGE_W-(M+22+170), topY, 170, logoH);
+
+      doc.setTextColor(20,58,100);
+      doc.setFont("helvetica","bold");
+      doc.setFontSize(30);
+      doc.text("CERTIFICADO DE CONCLUSÃO", centerX, M + 120, { align:"center" });
+
+      doc.setFont("helvetica","normal");
+      doc.setFontSize(14);
+      doc.setTextColor(60,88,120);
+      doc.text(CERTIFICADO_DATA.instituicao, centerX, M + 145, { align:"center" });
+
+      hr(M + 165);
+    };
+
+    // Página 1 (frente) — inclui também imagem do órgão (como você pediu)
+    drawFrames();
+    drawTop();
+
+    doc.setTextColor(30,45,70);
+    doc.setFont("helvetica","normal");
+    doc.setFontSize(16);
+    doc.text("Certificamos que", centerX, 255, { align:"center" });
+
+    doc.setFont("helvetica","bold");
+    doc.setFontSize(34);
+    doc.setTextColor(14,63,116);
+    doc.text(CERTIFICADO_DATA.aluno, centerX, 305, { align:"center", maxWidth: PAGE_W-2*(M+80) });
+
+    doc.setFont("helvetica","normal");
+    doc.setFontSize(16);
+    doc.setTextColor(30,45,70);
+    doc.text(`da turma ${CERTIFICADO_DATA.turma}, concluiu com êxito a atividade:`, centerX, 345, { align:"center" });
+
+    doc.setFont("helvetica","bold");
+    doc.setFontSize(18);
+    doc.setTextColor(20,58,100);
+    doc.text(CERTIFICADO_DATA.curso, centerX, 375, { align:"center", maxWidth: PAGE_W-2*(M+80) });
+
+    doc.setFont("helvetica","bold");
+    doc.setFontSize(18);
+    doc.setTextColor(15,47,82);
+    doc.text(`Pontuação obtida: ${CERTIFICADO_DATA.pontuacao}`, centerX, 420, { align:"center" });
+
+    doc.setFont("helvetica","normal");
+    doc.setFontSize(12);
+    doc.setTextColor(80,100,120);
+    doc.text(`Emitido em ${CERTIFICADO_DATA.dataHora}`, centerX, 445, { align:"center" });
+
+    // Caixa do órgão na frente (somente se imagem estiver disponível)
+    if (organImg){
+      const boxW=180, boxH=180;
+      const boxX=PAGE_W-(M+110+boxW);
+      const boxY=PAGE_H-(M+170+boxH);
+      doc.setDrawColor(151,182,214);
+      doc.setLineWidth(2);
+      doc.setFillColor(242,248,255);
+      doc.roundedRect(boxX, boxY, boxW, boxH, 14, 14, "FD");
+      doc.addImage(organImg, "PNG", boxX+14, boxY+14, boxW-28, boxH-28);
+    }
+
+    // assinaturas
+    const sigY = PAGE_H - (M + 95);
+    doc.setDrawColor(184,207,230);
+    doc.setLineWidth(1.5);
+
+    doc.line(M+120, sigY, centerX-40, sigY);
+    doc.line(centerX+40, sigY, PAGE_W-(M+120), sigY);
+    doc.setFont("helvetica","bold");
+    doc.setFontSize(11);
+    doc.setTextColor(60,88,120);
+    doc.text("Responsável / Professor(a)", (M+120 + (centerX-40))/2, sigY+18, {align:"center"});
+    doc.text("Coordenação", (centerX+40 + (PAGE_W-(M+120)))/2, sigY+18, {align:"center"});
+
+    doc.setFont("helvetica","bold");
+    doc.setFontSize(12);
+    doc.setTextColor(20,58,100);
+    doc.text("Falange Educación Lúdica & Ludodidakticos", centerX, PAGE_H-(M+35), {align:"center"});
+
+    // Página 2 (verso)
+    doc.addPage();
+    drawFrames();
+    drawTop();
+
+    doc.setFont("helvetica","bold");
+    doc.setFontSize(18);
+    doc.setTextColor(20,58,100);
+    doc.text(`${aula.orgao.toUpperCase()} — ${aula.doenca.toUpperCase()}`, centerX, M + 205, { align:"center" });
+
+    hr(M + 225);
+
+    // texto + imagem
+    const colLeftX = M + 70;
+    let yy = M + 265;
+
+    const hasOrgan = !!organImg;
+    const colLeftW = hasOrgan ? 470 : (PAGE_W - (M + 140)); // sem imagem: usa mais largura
+
+    if (hasOrgan){
+      const imgBoxX = PAGE_W - (M + 320);
+      const imgBoxY = M + 265;
+      const imgBoxW = 260;
+      const imgBoxH = 260;
+
+      doc.setDrawColor(151,182,214);
+      doc.setLineWidth(2);
+      doc.setFillColor(242,248,255);
+      doc.roundedRect(imgBoxX, imgBoxY, imgBoxW, imgBoxH, 14, 14, "FD");
+      doc.addImage(organImg, "PNG", imgBoxX+18, imgBoxY+18, imgBoxW-36, imgBoxH-36);
+    }
+
+    const bloco = (t, c) => {
+      doc.setFont("helvetica","bold"); doc.setFontSize(12); doc.setTextColor(20,58,100);
+      doc.text(t, colLeftX, yy); yy += 16;
+      doc.setFont("helvetica","normal"); doc.setFontSize(11); doc.setTextColor(30,45,70);
+      const linhas = doc.splitTextToSize(c, colLeftW);
+      doc.text(linhas, colLeftX, yy);
+      yy += linhas.length * 14 + 10;
+    };
+
+    bloco("O órgão (função):", aula.funcao);
+    bloco("A doença (o que é):", aula.oQueE);
+    bloco("Sinais mais comuns:", aula.sinais);
+    bloco("Causas e riscos:", aula.causas);
+    bloco("Como prevenir:", aula.prevencao);
+
+    doc.setFont("helvetica","bold");
+    doc.setFontSize(12);
+    doc.setTextColor(20,58,100);
+    doc.text("Falange Educación Lúdica & Ludodidakticos", centerX, PAGE_H-(M+35), {align:"center"});
+
+    const base = safeName(CERTIFICADO_DATA.aluno) || "Aluno";
+    doc.save(`Certificado_${base}_Falange.pdf`);
+  };
+
+  // Eventos
+  btnStart.addEventListener("click", startFlow);
+  [nameInput, classInput].forEach(inp => inp.addEventListener("keydown", (e)=>{ if (e.key==="Enter") startFlow(); }));
+
+  if (soundBtn){
+    soundBtn.setAttribute("aria-pressed","true");
+    soundBtn.addEventListener("click", async () => {
+      soundEnabled = !soundEnabled;
+      soundBtn.setAttribute("aria-pressed", soundEnabled ? "true" : "false");
+      soundBtn.textContent = soundEnabled ? "🔊 Som" : "🔇 Som";
+      if (soundEnabled) await startHeartbeat();
+      else stopHeartbeat();
+    });
+  }
+
+  restartBtn.addEventListener("click", () => {
+    winModal.classList.remove("show");
+    loseModal.classList.remove("show");
+    startModal.classList.add("show");
+    subtitle.textContent = "Preencha Nome e Turma para começar.";
+    stopTimer();
+    timeEl.textContent = "00:00";
+    grid.innerHTML = "";
+    moves = 0; matchedPairs = 0; score = 0;
+    updateHUD();
+    lock = true;
+    previewLock = true;
+  });
+
+  closeWin.addEventListener("click", () => winModal.classList.remove("show"));
+
+  retryBtn.addEventListener("click", async () => {
+    loseModal.classList.remove("show");
+    await resetGame();
+  });
+  closeLose.addEventListener("click", () => loseModal.classList.remove("show"));
+
+  btnPDF.addEventListener("click", () => makePDF());
+  btnPNGFront.addEventListener("click", () => exportPNG("front"));
+  btnPNGBack.addEventListener("click", () => exportPNG("back"));
+
+})();
+</script>
+</body>
+</html>
